@@ -1,0 +1,70 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: safatech-app
+    container_name: safatech-app
+    restart: unless-stopped
+    tty: true
+    environment:
+      SERVICE_NAME: app
+      SERVICE_TAGS: dev
+    volumes:
+      - ./:/var/www
+      - ./docker/php/local.ini:/usr/local/etc/php/conf.d/local.ini
+    networks:
+      - safatech-network
+
+  web:
+    image: nginx:alpine
+    container_name: safatech-web
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./:/var/www
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    networks:
+      - safatech-network
+
+  db:
+    image: mysql:8.0
+    container_name: safatech-db
+    restart: unless-stopped
+    tty: true
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE}
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_USER: ${DB_USERNAME}
+    networks:
+      - safatech-network
+
+  redis:
+    image: redis:alpine
+    container_name: safatech-redis
+    restart: unless-stopped
+    networks:
+      - safatech-network
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: safatech-worker
+    restart: unless-stopped
+    command: /usr/bin/supervisord -n -c /etc/supervisor/supervisord.conf
+    volumes:
+      - ./:/var/www
+      - ./docker/supervisor/supervisord.conf:/etc/supervisor/supervisord.conf
+    networks:
+      - safatech-network
+
+networks:
+  safatech-network:
+    driver: bridge
