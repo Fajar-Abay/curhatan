@@ -142,13 +142,16 @@ class Chat extends Component
         return [
             "echo-private:chat.{$this->loginID},.MessageSent" => 'newMessageReceived',
             "echo-private:chat.{$this->loginID},.MessageStatusUpdated" => 'messageStatusUpdated',
+            "refreshMessages" => 'loadMessages',
         ];
     }
 
     public function newMessageReceived($payload)
     {
         // Cek jika pesan untuk chat yang sedang aktif
-        if(isset($payload['pengirim_id']) && $payload['pengirim_id'] == $this->selectedUser->id) {
+        $pengirimId = $payload['pengirim_id'] ?? ($payload['message']['pengirim_id'] ?? null);
+
+        if($pengirimId && (string)$pengirimId === (string)($this->selectedUser->id ?? '')) {
             $this->loadMessages();
             $this->markMessagesAsDelivered();
             $this->markMessagesAsRead();

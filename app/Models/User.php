@@ -24,7 +24,10 @@ class User extends Authenticatable implements MustVerifyEmail
         'email',
         'password',
         'role',
-        'type'
+        'type',
+        'is_approved',
+        'approved_at',
+        'approved_by'
     ];
 
     /**
@@ -63,4 +66,45 @@ class User extends Authenticatable implements MustVerifyEmail
             ->map(fn ($word) => Str::substr($word, 0, 1))
             ->implode('');
     }
+
+    /**
+     * Get the admin who approved this user
+     */
+    public function approvedBy()
+    {
+        return $this->belongsTo(User::class, 'approved_by');
+    }
+
+    /**
+     * Check if user is admin
+     */
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    /**
+     * Check if user is approved
+     */
+    public function isApproved(): bool
+    {
+        return $this->is_approved;
+    }
+
+    /**
+     * Scope for approved users only
+     */
+    public function scopeApproved($query)
+    {
+        return $query->where('is_approved', true);
+    }
+
+    /**
+     * Scope for pending approval users
+     */
+    public function scopePendingApproval($query)
+    {
+        return $query->where('is_approved', false);
+    }
 }
+

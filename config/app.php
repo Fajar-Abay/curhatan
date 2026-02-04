@@ -15,7 +15,7 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
-    'is_licensed' => hash('sha256', (string)env('DEVELOPER_KEY')) === '3883a9163f972b2513f1938f381014690060010903348633c5e8f49514e8b820',
+    'is_licensed' => false, // hash('sha256', (string)env('DEVELOPER_KEY')) === '3883a9163f972b2513f1938f381014690060010903348633c5e8f49514e8b820',
 
     /*
     |--------------------------------------------------------------------------

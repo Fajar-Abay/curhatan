@@ -40,7 +40,7 @@
                             <i data-lucide="message-circle" class="w-6 h-6 text-blue-600 dark:text-blue-400"></i>
                         </div>
                     </div>
-                    <div class="text-3xl font-bold text-gray-900 dark:text-white mb-2">128</div>
+                    <div class="text-3xl font-bold text-gray-900 dark:text-white mb-2">{{ $totalMessages }}</div>
                     <div class="flex items-center gap-2 text-sm text-green-600 dark:text-green-400">
                         <i data-lucide="trending-up" class="w-4 h-4"></i>
                         <span>+12% dari minggu lalu</span>
@@ -61,7 +61,7 @@
                             <i data-lucide="users" class="w-6 h-6 text-green-600 dark:text-green-400"></i>
                         </div>
                     </div>
-                    <div class="text-3xl font-bold text-gray-900 dark:text-white mb-2">8</div>
+                    <div class="text-3xl font-bold text-gray-900 dark:text-white mb-2">{{ $totalGuru }}</div>
                     <div class="flex items-center gap-2 text-sm text-gray-600 dark:text-neutral-400">
                         <span>Online sekarang</span>
                     </div>
@@ -81,7 +81,7 @@
                             <i data-lucide="graduation-cap" class="w-6 h-6 text-orange-600 dark:text-orange-400"></i>
                         </div>
                     </div>
-                    <div class="text-3xl font-bold text-gray-900 dark:text-white mb-2">30</div>
+                    <div class="text-3xl font-bold text-gray-900 dark:text-white mb-2">{{ $totalSiswa }}</div>
                     <div class="flex items-center gap-2 text-sm text-orange-600 dark:text-orange-400">
                         <i data-lucide="trending-up" class="w-4 h-4"></i>
                         <span>+5 siswa baru</span>
@@ -99,7 +99,7 @@
                 <i data-lucide="zap" class="w-6 h-6 text-orange-500"></i>
                 Akses Cepat
             </h2>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-{{ auth()->user()->isAdmin() ? '4' : '3' }} gap-4">
                 <a href="{{ route('chat') }}" class="group p-6 rounded-xl bg-gradient-to-br from-blue-50 to-blue-100/50 dark:from-blue-900/20 dark:to-blue-800/10 border-2 border-blue-200 dark:border-blue-800 hover:border-blue-400 dark:hover:border-blue-600 transition-all duration-300 hover:shadow-lg hover:scale-105">
                     <div class="w-14 h-14 bg-blue-600 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform shadow-lg">
                         <i data-lucide="message-square" class="w-7 h-7 text-white"></i>
@@ -123,6 +123,16 @@
                     <div class="font-bold text-lg text-gray-900 dark:text-white mb-1">AI Assistant</div>
                     <div class="text-sm text-gray-600 dark:text-neutral-400">Tanya AI untuk bantuan belajar</div>
                 </a>
+
+                @if(auth()->user()->isAdmin())
+                <a href="{{ route('admin.users') }}" class="group p-6 rounded-xl bg-gradient-to-br from-red-50 to-red-100/50 dark:from-red-900/20 dark:to-red-800/10 border-2 border-red-200 dark:border-red-800 hover:border-red-400 dark:hover:border-red-600 transition-all duration-300 hover:shadow-lg hover:scale-105">
+                    <div class="w-14 h-14 bg-red-600 rounded-2xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform shadow-lg">
+                        <i data-lucide="shield" class="w-7 h-7 text-white"></i>
+                    </div>
+                    <div class="font-bold text-lg text-gray-900 dark:text-white mb-1">Kelola Users</div>
+                    <div class="text-sm text-gray-600 dark:text-neutral-400">Manajemen pengguna sistem</div>
+                </a>
+                @endif
             </div>
         </div>
 
@@ -139,37 +149,25 @@
                 </button>
             </div>
             <div class="space-y-4">
+                @forelse($recentActivities as $activity)
                 <div class="flex items-start gap-4 p-4 bg-gray-50 dark:bg-neutral-800 rounded-xl hover:bg-gray-100 dark:hover:bg-neutral-700 transition-colors">
                     <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center text-white font-bold flex-shrink-0 shadow">
-                        GB
+                        {{ strtoupper(substr($activity->pengirim->name ?? '?', 0, 1)) }}
                     </div>
                     <div class="flex-1 min-w-0">
-                        <div class="font-semibold text-gray-900 dark:text-white">Guru Budi</div>
-                        <div class="text-sm text-gray-600 dark:text-neutral-400 mt-0.5">&quot;Jangan lupa tugas dikumpulkan besok ya!&quot;</div>
-                        <div class="text-xs text-gray-500 dark:text-neutral-500 mt-1">5 menit yang lalu</div>
+                        <div class="font-semibold text-gray-900 dark:text-white">{{ $activity->pengirim->name ?? 'Seseorang' }}</div>
+                        <div class="text-sm text-gray-600 dark:text-neutral-400 mt-0.5">&quot;{{ Str::limit($activity->pesan, 50) }}&quot;</div>
+                        <div class="text-xs text-gray-500 dark:text-neutral-500 mt-1">{{ $activity->created_at->diffForHumans() }}</div>
                     </div>
+                    @if($activity->status !== 'read')
                     <div class="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
+                    @endif
                 </div>
-                <div class="flex items-start gap-4 p-4 bg-gray-50 dark:bg-neutral-800 rounded-xl hover:bg-gray-100 dark:hover:bg-neutral-700 transition-colors">
-                    <div class="w-10 h-10 bg-gradient-to-br from-orange-500 to-orange-600 rounded-full flex items-center justify-center text-white font-bold flex-shrink-0 shadow">
-                        SA
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <div class="font-semibold text-gray-900 dark:text-white">Siswa Aulia</div>
-                        <div class="text-sm text-gray-600 dark:text-neutral-400 mt-0.5">&quot;Bu, izin bertanya terkait materi kemarin...&quot;</div>
-                        <div class="text-xs text-gray-500 dark:text-neutral-500 mt-1">12 menit yang lalu</div>
-                    </div>
+                @empty
+                <div class="text-center py-8 text-gray-500">
+                    Belum ada aktivitas terbaru.
                 </div>
-                <div class="flex items-start gap-4 p-4 bg-gray-50 dark:bg-neutral-800 rounded-xl hover:bg-gray-100 dark:hover:bg-neutral-700 transition-colors">
-                    <div class="w-10 h-10 bg-gradient-to-br from-purple-500 to-purple-600 rounded-full flex items-center justify-center text-white font-bold flex-shrink-0 shadow">
-                        AI
-                    </div>
-                    <div class="flex-1 min-w-0">
-                        <div class="font-semibold text-gray-900 dark:text-white">AI Assistant</div>
-                        <div class="text-sm text-gray-600 dark:text-neutral-400 mt-0.5">Berhasil menjawab pertanyaan matematika</div>
-                        <div class="text-xs text-gray-500 dark:text-neutral-500 mt-1">1 jam yang lalu</div>
-                    </div>
-                </div>
+                @endforelse
             </div>
         </div>
 

@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ $title ?? 'SMKN 2 Chat' }} - SMKN 2 Connect</title>
-
+    <title>{{ $title ?? 'Skaneda Care' }} - SMKN 2 Sumedang</title>
+    
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -43,8 +43,8 @@
         <!-- Desktop Sidebar - Hidden on Mobile -->
         <nav class="hidden md:flex w-[70px] bg-blue-900 flex-col items-center py-6 gap-6 z-50 flex-shrink-0 shadow-xl">
             <!-- Logo -->
-            <a href="{{ route('dashboard') }}" class="w-10 h-10 bg-orange-500 rounded-xl flex items-center justify-center text-white font-bold text-lg shadow-lg hover:scale-105 transition-transform">
-                S2
+            <a href="{{ route('dashboard') }}" class="w-10 h-10 bg-orange-500 rounded-xl flex items-center justify-center text-white font-bold text-lg shadow-lg hover:scale-105 transition-transform" title="Skaneda Care">
+                <x-app-logo-icon class="w-6 h-6" />
             </a>
 
             <!-- Nav Items -->
@@ -84,6 +84,17 @@
                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
                    </svg>
                 </a>
+
+                @if(auth()->user()->isAdmin())
+                <!-- Admin Users -->
+                <a href="{{ route('admin.users') }}" 
+                   class="w-10 h-10 flex items-center justify-center rounded-xl transition-all duration-200 group relative
+                   {{ request()->routeIs('admin.users') ? 'bg-orange-500 text-white shadow-lg' : 'text-blue-200 hover:bg-white/10 hover:text-white' }}">
+                   <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+                   </svg>
+                </a>
+                @endif
             </div>
 
             <div class="mt-auto flex flex-col gap-4 mb-2">
@@ -167,6 +178,18 @@
                     </svg>
                     <span class="text-[10px] font-medium">BK</span>
                 </a>
+
+                @if(auth()->user()->isAdmin())
+                <!-- Admin -->
+                <a href="{{ route('admin.users') }}" 
+                   class="flex flex-col items-center justify-center flex-1 py-1 px-1 rounded-xl transition-all
+                   {{ request()->routeIs('admin.users') ? 'text-orange-500' : 'text-gray-400 active:bg-gray-100 dark:active:bg-neutral-800' }}">
+                    <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                    </svg>
+                    <span class="text-[10px] font-medium">Admin</span>
+                </a>
+                @endif
 
                 <!-- Profile -->
                 <a href="{{ route('profile.edit') }}" 

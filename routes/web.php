@@ -11,7 +11,14 @@ Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
-Route::view('dashboard', 'dashboard')
+Route::get('dashboard', function () {
+    return view('dashboard', [
+        'totalMessages' => \App\Models\Message::count(),
+        'totalGuru' => \App\Models\User::where('type', 'guru')->count(),
+        'totalSiswa' => \App\Models\User::where('type', 'anonim')->count(),
+        'recentActivities' => \App\Models\Message::with('pengirim')->latest()->take(5)->get(),
+    ]);
+})
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
 
@@ -36,5 +43,16 @@ Route::middleware(['auth'])->group(function () {
     Route::get("/chat", Chat::class)->name("chat");
     Route::get('/curhat-ai', CurhatAI::class)->name('chatAi');
     Route::get("/chat-bk", ChatBK::class)->name("chatBK");
+    
+    // Admin Routes
+    Route::middleware(['admin'])->group(function () {
+        Route::get('/admin/users', \App\Livewire\Admin\UserManagement::class)->name('admin.users');
+    });
 });
+
+// Guest Routes
+Route::middleware(['guest'])->group(function () {
+    Route::get('/register/guru', \App\Livewire\Auth\RegisterGuru::class)->name('register.guru');
+});
+
 

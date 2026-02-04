@@ -200,8 +200,8 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
                     </svg>
                 </div>
-                <h3 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-white mb-3">Selamat Datang di SMKN 2 Chat</h3>
-                <p class="text-sm md:text-base text-gray-500 dark:text-neutral-400 mb-8 max-w-md">Kirim pesan ke teman dan guru dengan aman dan nyaman.</p>
+                <h3 class="text-xl md:text-2xl font-bold text-gray-900 dark:text-white mb-3">Selamat Datang di Skaneda Care</h3>
+                <p class="text-sm md:text-base text-gray-500 dark:text-neutral-400 mb-8 max-w-md">Layanan bimbingan dan konseling SMKN 2 Sumedang.</p>
             </div>
         @endif
     </div>
@@ -291,6 +291,15 @@ document.addEventListener("livewire:initialized", () => {
     window.Echo.private(`chat.{{$loginID}}`)
         .listen(".MessageSent", (event) => {
             console.log("New message received:", event);
+            
+            // Trigger Livewire refresh if caller matches selected user
+            const chatContainer = document.getElementById('chat-container');
+            const currentSelectedUserID = chatContainer ? chatContainer.getAttribute('data-selected-user-id') : null;
+            
+            if (currentSelectedUserID && String(currentSelectedUserID) === String(event.pengirim_id)) {
+                Livewire.dispatch('refreshMessages');
+            }
+
             // Show notification if chat notifications are available
             if (window.chatNotifications) {
                 const senderName = event.senderName || 'Seseorang';
