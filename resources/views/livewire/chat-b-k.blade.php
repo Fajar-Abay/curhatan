@@ -224,8 +224,9 @@ document.addEventListener("livewire:initialized", () => {
                 
                 const chatContainer = document.getElementById('chat-container');
                 const currentSelectedUserID = chatContainer ? chatContainer.getAttribute('data-selected-user-id') : null;
+                const currentUserID = '{{ $loginID }}';
                 
-                if (document.hidden || (currentSelectedUserID != event.pengirim_id)) {
+                if ((document.hidden || (currentSelectedUserID != event.pengirim_id)) && String(event.pengirim_id) !== String(currentUserID)) {
                     window.chatNotifications.showMessageNotification(senderName, messageText);
                     window.chatNotifications.playSound();
                 }

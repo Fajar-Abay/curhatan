@@ -40,9 +40,11 @@ Route::middleware(['auth'])->group(function () {
         )
         ->name('two-factor.show');
 
-    Route::get("/chat", Chat::class)->name("chat");
-    Route::get('/curhat-ai', CurhatAI::class)->name('chatAi');
-    Route::get("/chat-bk", ChatBK::class)->name("chatBK");
+    Route::middleware(['verified'])->group(function () {
+        Route::get("/chat", Chat::class)->name("chat");
+        Route::get('/curhat-ai', CurhatAI::class)->name('chatAi');
+        Route::get("/chat-bk", ChatBK::class)->name("chatBK");
+    });
     
     // Admin Routes
     Route::middleware(['admin'])->group(function () {

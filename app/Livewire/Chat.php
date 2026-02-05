@@ -17,15 +17,52 @@ class Chat extends Component
     public $newMessage = '';
     public $messages = [];
     public $loginID;
+    public $search = '';
+
     public function mount(){
         $this->loginID = Auth::id();
-        $this->users = User::where("id", "!=", Auth::id())->get();
-        $this->selectedUser = $this->users->first();
+        $this->loadContacts();
+        
+        // Select first user if exists and no user selected
+        if($this->users->isNotEmpty() && !$this->selectedUser) {
+            $this->selectedUser = $this->users->first();
+        }
 
         if($this->selectedUser) {
             $this->loadMessages();
             $this->markMessagesAsDelivered();
             $this->markMessagesAsRead();
+        }
+    }
+
+    public function updatedSearch()
+    {
+        $this->loadContacts();
+    }
+
+    public function loadContacts()
+    {
+        if (!empty($this->search)) {
+            // Search users by name or email
+            $this->users = User::where('id', '!=', $this->loginID)
+                ->where(function($query) {
+                    $query->where('name', 'like', '%' . $this->search . '%')
+                          ->orWhere('email', 'like', '%' . $this->search . '%');
+                })
+                ->get();
+        } else {
+            // Load connected users (recent chats)
+            $recentUserIds = Message::where('pengirim_id', $this->loginID)
+                ->orWhere('penerima_id', $this->loginID)
+                ->selectRaw('CASE WHEN pengirim_id = ? THEN penerima_id ELSE pengirim_id END as user_id', [$this->loginID])
+                ->distinct()
+                ->pluck('user_id');
+
+            $this->users = User::whereIn('id', $recentUserIds)->get();
+            
+            // If no recent chats, maybe show some random users or handle empty state in view
+            // For now, let's keep it empty or maybe show all if very few users? 
+            // Better to keep it empty for "contacts" feel, but user asked to search.
         }
     }
 
@@ -35,6 +72,9 @@ class Chat extends Component
         $this->markMessagesAsDelivered();
         $this->markMessagesAsRead();
         $this->newMessage = "";
+        
+        // Clear search when selecting a user if desired, or keep it.
+        // Keeping it might be better if they want to switch between search results.
     }
 
     public function kirim(){
@@ -55,6 +95,11 @@ class Chat extends Component
 
         $this->newMessage = "";
         $this->loadMessages();
+        
+        // Refresh contacts list to ensure this user is now in the list if they weren't before
+        if (empty($this->search)) {
+            $this->loadContacts();
+        }
     }
 
     public function loadMessages()

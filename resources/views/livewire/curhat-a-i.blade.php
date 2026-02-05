@@ -72,7 +72,7 @@
             <!-- AI Selector -->
             <div class="p-4 border-t border-gray-100 dark:border-neutral-800 bg-gray-50/50 dark:bg-neutral-900">
                 <div class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-3 px-1">
-                    Pilih Assistant
+                    Pilih Teman Curhat
                 </div>
                 <div class="grid grid-cols-3 gap-2">
                     @foreach($aiBots as $key => $bot)
@@ -225,7 +225,7 @@
                     <div class="w-24 h-24 bg-white rounded-3xl shadow-xl flex items-center justify-center mb-6 animate-bounce" style="animation-duration: 3s">
                         <span class="text-4xl">👋</span>
                     </div>
-                    <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-3">Selamat Datang di AI Assistant</h3>
+                    <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-3">Selamat Datang di Curhat AI</h3>
                     <p class="text-gray-500 dark:text-neutral-400 mb-8 max-w-md">Saya siap menjadi teman curhat, mentor belajar, atau konselor psikologi Anda. Pilih topik dan mulai mengobrol!</p>
                     
                     <button wire:click="createNewConversation"

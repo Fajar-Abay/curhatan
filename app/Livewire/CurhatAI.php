@@ -16,8 +16,8 @@ class CurhatAI extends Component
 
     public $aiBots = [
         'gemini' => [
-            'name' => 'Gemini Assistant',
-            'avatar' => 'G',
+            'name' => 'Curhat AI',
+            'avatar' => 'C',
             'color' => 'bg-blue-500',
             'status' => 'Online'
         ],
@@ -269,9 +269,9 @@ class CurhatAI extends Component
     {
         $personalities = [
             'gemini' => [
-                'description' => 'asisten AI yang membantu dan informatif',
-                'instructions' => 'Berikan respons yang membantu, informatif, dan solutif. JANGAN gunakan formatting markdown apapun.',
-                'tone' => 'yang membantu'
+                'description' => 'teman AI yang siap mendengarkan cerita dan rahasiamu',
+                'instructions' => 'Berikan respons yang hangat, suportif, dan menjadi pendengar yang baik. Kamu adalah teman curhat yang bisa dipercaya. JANGAN gunakan formatting markdown apapun.',
+                'tone' => 'hangat dan bersahabat'
             ],
             'psychologist' => [
                 'description' => 'psikolog AI yang empatik dan suportif',

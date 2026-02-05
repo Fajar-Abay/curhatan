@@ -13,9 +13,28 @@
         @resize.window="if (window.innerWidth >= 768) showChat = {{ $selectedUser ? 'true' : 'false' }}"
     >
         <!-- Header Sidebar -->
-        <div class="p-4 md:p-5 border-b border-gray-100 dark:border-neutral-800 bg-white dark:bg-neutral-900">
-            <h2 class="font-bold text-lg md:text-xl text-blue-900 dark:text-blue-400 mb-1">Pesan</h2>
-            <p class="text-xs text-gray-500 font-medium">{{ auth()->user()->name }}</p>
+        <div class="p-4 md:p-5 border-b border-gray-100 dark:border-neutral-800 bg-white dark:bg-neutral-900 space-y-3">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="font-bold text-lg md:text-xl text-blue-900 dark:text-blue-400 mb-1">Pesan</h2>
+                    <p class="text-xs text-gray-500 font-medium">{{ auth()->user()->name }}</p>
+                </div>
+            </div>
+            
+            <!-- Search Input -->
+            <div class="relative">
+                <input 
+                    type="text" 
+                    wire:model.live.debounce.300ms="search" 
+                    placeholder="Cari user atau email..." 
+                    class="w-full bg-gray-50 dark:bg-neutral-800 border-none rounded-xl py-2 px-4 pl-10 text-sm focus:ring-2 focus:ring-blue-500 transition-all placeholder-gray-400"
+                >
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                    </svg>
+                </div>
+            </div>
         </div>
         
         <!-- User List -->
@@ -36,7 +55,9 @@
                         <div class="flex-1 min-w-0">
                             <div class="flex justify-between items-baseline mb-0.5">
                                 <h3 class="font-semibold text-gray-900 dark:text-white truncate text-sm md:text-[15px]">{{ $user->name }}</h3>
-                                <span class="text-[10px] text-gray-400 font-medium">12:00</span>
+                                <span class="text-[10px] text-gray-400 font-medium opacity-0 group-hover:opacity-100 transition-opacity">
+                                    {{ $user->email }}
+                                </span>
                             </div>
                             <div class="flex items-center gap-1">
                                 <span id="status-text-{{ $user->id }}" class="text-xs text-gray-500 truncate">Offline</span>
@@ -53,7 +74,16 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
                         </svg>
                     </div>
-                    <p class="font-medium text-sm">Belum ada kontak tersedia</p>
+                    <p class="font-medium text-sm">
+                        @if(!empty($search))
+                            Pengguna tidak ditemukan
+                        @else
+                            Belum ada chat terbaru
+                        @endif
+                    </p>
+                    @if(empty($search))
+                         <p class="text-xs mt-2 text-gray-500">Cari teman untuk mulai chatting</p>
+                    @endif
                 </div>
             @endif
         </div>
@@ -85,14 +115,6 @@
                         <h3 class="font-bold text-gray-900 dark:text-white text-sm md:text-base truncate">{{ $selectedUser->name }}</h3>
                         <span id="header-status-text-{{ $selectedUser->id }}" class="text-[10px] md:text-xs text-gray-500 dark:text-gray-400 font-medium">Offline</span>
                     </div>
-                </div>
-                
-                <div class="flex items-center gap-1">
-                    <button class="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-neutral-800 rounded-lg transition-all" title="Cari di chat">
-                        <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                        </svg>
-                    </button>
                 </div>
             </div>
 
@@ -161,16 +183,47 @@
             </div>
 
             <!-- Input Pesan -->
-            <div class="p-3 md:p-4 bg-white dark:bg-neutral-900 border-t border-gray-100 dark:border-neutral-800 flex-shrink-0">
-                <div class="w-full max-w-4xl mx-auto">
+            <div class="p-3 md:p-4 bg-white dark:bg-neutral-900 border-t border-gray-100 dark:border-neutral-800 flex-shrink-0"
+                 x-data="{ 
+                     showEmoji: false,
+                     emojis: ['😀','😃','😄','😁','😆','😅','😂','🤣','🥲','☺️','😊','😇','🙂','🙃','😉','😌','😍','🥰','😘','😗','😙','😚','😋','😛','😝','😜','🤪','🤨','🧐','🤓','😎','🥸','🤩','🥳','😏','😒','😞','😔','😟','😕','🙁','☹️','😣','😖','😫','😩','🥺','😢','😭','😤','😠','😡','🤬','🤯','😳','🥵','🥶','😱','😨','😰','😥','😓','🤗','🤔','🤭','🤫','🤥','😶','😐','😑','😬','🙄','😯','😦','😧','😮','😲','🥱','😴','🤤','😪','😵','🤐','🥴','🤢','🤮','🤧','😷','🤒','🤕','🤑','🤠','😈','👿','👹','👺','🤡','💩','👻','💀','☠️','👽','👾','🤖','🎃','😺','😸','😹','😻','😼','😽','🙀','😿','😾'] 
+                 }"
+            >
+                <div class="w-full max-w-4xl mx-auto relative">
+                    <!-- Emoji Picker Dropdown -->
+                    <div x-show="showEmoji" 
+                         @click.away="showEmoji = false"
+                         x-transition:enter="transition ease-out duration-100"
+                         x-transition:enter-start="opacity-0 scale-95 transform translate-y-2"
+                         x-transition:enter-end="opacity-100 scale-100 transform translate-y-0"
+                         x-transition:leave="transition ease-in duration-75"
+                         x-transition:leave-start="opacity-100 scale-100 transform translate-y-0"
+                         x-transition:leave-end="opacity-0 scale-95 transform translate-y-2"
+                         class="absolute bottom-full left-0 mb-2 w-72 h-64 bg-white dark:bg-neutral-800 rounded-2xl shadow-xl border border-gray-200 dark:border-neutral-700 overflow-hidden flex flex-col z-50">
+                        <div class="p-2 border-b border-gray-100 dark:border-neutral-700 bg-gray-50 dark:bg-neutral-800/50">
+                            <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">Emoji</span>
+                        </div>
+                        <div class="flex-1 overflow-y-auto p-2 grid grid-cols-6 gap-1 custom-scrollbar">
+                            <template x-for="emoji in emojis">
+                                <button @click="$wire.newMessage += emoji; showEmoji = false; $refs.messageInput.focus()"
+                                        class="hover:bg-gray-100 dark:hover:bg-neutral-700 rounded-lg p-1.5 text-xl transition-colors">
+                                    <span x-text="emoji"></span>
+                                </button>
+                            </template>
+                        </div>
+                    </div>
+
                     <form wire:submit="kirim" class="relative flex items-end gap-2 bg-gray-50 dark:bg-neutral-800 p-2 rounded-full md:rounded-3xl border border-gray-200 dark:border-neutral-700 focus-within:ring-2 focus-within:ring-blue-100 dark:focus-within:ring-blue-900/30 transition-all">
-                        <button type="button" class="p-2 md:p-3 text-gray-400 hover:text-blue-600 transition-colors flex-shrink-0">
+                        <button type="button" 
+                                @click="showEmoji = !showEmoji"
+                                class="p-2 md:p-3 text-gray-400 hover:text-yellow-500 transition-colors flex-shrink-0">
                             <svg class="w-5 h-5 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                             </svg>
                         </button>
                         
                         <textarea
+                            x-ref="messageInput"
                             wire:model.live="newMessage"
                             placeholder="Ketik pesan..."
                             class="flex-1 bg-transparent border-none rounded-2xl px-2 md:px-2 py-2 md:py-3 focus:ring-0 resize-none text-sm md:text-base text-gray-800 dark:text-white placeholder-gray-400 max-h-32 min-h-[40px]"
@@ -306,10 +359,12 @@ document.addEventListener("livewire:initialized", () => {
                 const messageText = event.pesan || (event.message ? event.message.pesan : 'Pesan baru');
                 
                 // Show notification even if window is active but chat not selected
+                // AND ensure the message is NOT from the current user
                 const chatContainer = document.getElementById('chat-container');
                 const currentSelectedUserID = chatContainer ? chatContainer.getAttribute('data-selected-user-id') : null;
+                const currentUserID = '{{ $loginID }}';
                 
-                if (document.hidden || (currentSelectedUserID != event.pengirim_id)) {
+                if ((document.hidden || (currentSelectedUserID != event.pengirim_id)) && String(event.pengirim_id) !== String(currentUserID)) {
                     window.chatNotifications.showMessageNotification(senderName, messageText);
                     window.chatNotifications.playSound();
                 }
